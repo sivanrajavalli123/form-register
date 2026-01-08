@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Online Class Registration</title>
+
+<style>
+body{
+  font-family: Arial;
+  background: linear-gradient(120deg,#84fab0,#8fd3f4);
+  min-height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+}
+
+.container{
+  background:white;
+  width:450px;
+  padding:20px;
+  border-radius:15px;
+  box-shadow:0 10px 25px rgba(0,0,0,0.3);
+}
+
+h2{
+  text-align:center;
+  color:#4a00e0;
+}
+
+input, select, button{
+  width:100%;
+  padding:10px;
+  margin-top:8px;
+  border-radius:8px;
+  border:1px solid #ccc;
+}
+
+table{
+  width:100%;
+  margin-top:15px;
+  border-collapse:collapse;
+}
+
+th{
+  background:#4a00e0;
+  color:white;
+}
+
+th,td{
+  padding:6px;
+  text-align:center;
+  border:1px solid #ddd;
+}
+
+.edit{ background:#ffc107; border:none; }
+.delete{ background:#dc3545; color:white; border:none; }
+</style>
+</head>
+
+<body>
+
+<div class="container">
+<h2>🎓 Online Class Registration</h2>
+
+<form id="form">
+<input type="hidden" id="index">
+
+<label>Name</label>
+<input type="text" id="name" required>
+
+<label>Email</label>
+<input type="email" id="email" required>
+
+<label>Course</label>
+<select id="course" required>
+  <option value="">Select Course</option>
+  <option>Java</option>
+  <option>Python</option>
+  <option>Web Development</option>
+</select>
+
+<button id="btn" type="submit">Submit</button>
+</form>
+
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Email</th>
+<th>Course</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody id="data"></tbody>
+</table>
+
+</div>
+
+<script>
+let form = document.getElementById("form");
+let name = document.getElementById("name");
+let email = document.getElementById("email");
+let course = document.getElementById("course");
+let btn = document.getElementById("btn");
+let index = document.getElementById("index");
+let data = document.getElementById("data");
+
+
+// 1️⃣ FOCUS EVENT – field active color
+name.onfocus = () => name.style.background = "#e0f7fa";
+email.onfocus = () => email.style.background = "#e0f7fa";
+
+// 2️⃣ BLUR EVENT – focus leave color reset
+name.onblur = () => name.style.background = "yellow";
+email.onblur = () => email.style.background = "yellow";
+
+// 3️⃣ INPUT EVENT – typing time color
+name.oninput = () => name.style.border = "2px solid green";
+
+// 4️⃣ CHANGE EVENT – dropdown select change
+course.onchange = () => course.style.background = "#fff3cd";
+
+// 5️⃣ CLICK EVENT – button click color
+btn.onclick = () => btn.style.background = "#white";
+
+// 6️⃣ MOUSEOVER EVENT – hover button
+btn.onmouseover = () => btn.style.opacity = "0.8";
+
+// 7️⃣ MOUSEOUT EVENT – mouse leave
+btn.onmouseout = () => btn.style.opacity = "1";
+
+// 8️⃣ DOUBLE CLICK EVENT – reset form
+btn.ondblclick = () => {
+  alert("Form Reset");
+  form.reset();
+};
+
+// 9️⃣ SUBMIT EVENT – CRUD + confirm
+form.onsubmit = function(e){
+  e.preventDefault();
+
+  let msg =
+    "Confirm Details:\n\n" +
+    "Name: " + name.value + "\n" +
+    "Email: " + email.value + "\n" +
+    "Course: " + course.value;
+
+  if(!confirm(msg)) return;
+
+  let students = JSON.parse(localStorage.getItem("students")) || [];
+  let i = index.value;
+
+  let student = {
+    name: name.value,
+    email: email.value,
+    course: course.value
+  };
+
+  if(i === ""){
+    students.push(student);   // CREATE
+    alert("Registered Successfully");
+  }else{
+    students[i] = student;    // UPDATE
+    index.value="";
+    alert("Updated Successfully");
+  }
+
+  localStorage.setItem("students",JSON.stringify(students));
+  form.reset();
+  show();
+};
+
+// READ
+function show(){
+  let students = JSON.parse(localStorage.getItem("students")) || [];
+  let rows="";
+  students.forEach((s,i)=>{
+    rows+=`
+    <tr>
+      <td>${s.name}</td>
+      <td>${s.email}</td>
+      <td>${s.course}</td>
+      <td>
+        <button class="edit" onclick="edit(${i})">Edit</button>
+        <button class="delete" onclick="del(${i})">Delete</button>
+      </td>
+    </tr>`;
+  });
+  data.innerHTML = rows;
+}
+
+// EDIT
+function edit(i){
+  let students = JSON.parse(localStorage.getItem("students"));
+  name.value = students[i].name;
+  email.value = students[i].email;
+  course.value = students[i].course;
+  index.value = i;
+}
+
+// DELETE
+function del(i){
+  if(confirm("Delete record?")){
+    let students = JSON.parse(localStorage.getItem("students"));
+    students.splice(i,1);
+    localStorage.setItem("students",JSON.stringify(students));
+    show();
+  }
+}
+
+show();
+</script>
+
+</body>
+</html>
+
